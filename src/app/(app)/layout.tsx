@@ -9,7 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <StoreGate fallback={<ShellSkeleton />}>
       <div className="flex min-h-dvh">
         <Sidebar />
-        <main className="min-w-0 flex-1 px-14 pt-12 pb-24">
+        <main className="min-w-0 flex-1 px-5 pt-20 pb-28 md:px-10 md:pt-12 md:pb-24 lg:px-14">
           <div className="mx-auto max-w-[1080px]">
             <Suspense fallback={null}>{children}</Suspense>
           </div>

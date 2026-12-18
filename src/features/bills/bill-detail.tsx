@@ -54,17 +54,18 @@ function Detail({ bill }: { bill: Bill }) {
         Bills
       </ButtonLink>
 
-      <header className="mt-4 flex items-end justify-between gap-8">
+      <header className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
         <div className="min-w-0">
           <p className="text-sm text-ink-3 tabular">{bill.number}</p>
-          <h1 className="display mt-1 truncate text-3xl">{bill.recipient.name}</h1>
+          <h1 className="display mt-1 text-3xl break-words sm:truncate">{bill.recipient.name}</h1>
           <p className="mt-2 truncate text-lg text-ink-2">{bill.title}</p>
         </div>
-        <StatusBadge status={status} className="mb-1" />
+        <StatusBadge status={status} className="sm:mb-1" />
       </header>
 
-      <div className="mt-10 grid grid-cols-[auto_minmax(0,1fr)] gap-12">
-        <div className="self-start rounded-panel bg-stone-2 px-10 py-10" data-print-root>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
+        {/* On phones the balance and actions come first; the paper follows. */}
+        <div className="order-last flex justify-center self-start rounded-panel bg-stone-2 px-4 py-8 sm:px-10 sm:py-10 lg:order-none" data-print-root>
           <div className="drop-shadow-[0_10px_18px_rgb(23_24_26/0.10)]">
             <Receipt data={{ ...bill, footer, paidOn: status === "paid" ? lastPayment?.date : undefined }} />
           </div>
@@ -81,7 +82,7 @@ function Detail({ bill }: { bill: Bill }) {
             ) : status === "paid" ? (
               <p className="text-sm text-ink-2">Settled. If a payment was recorded by mistake, remove it from the history above.</p>
             ) : (
-              <div className="flex items-center justify-between gap-6">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <p className="text-sm text-ink-2">Cancelling keeps the bill in your history, marked as void.</p>
                 <Button variant="danger" size="sm" onClick={() => setCancelling(true)}>
                   Cancel bill
@@ -161,7 +162,7 @@ function Balance({
       )}
 
       {open && (
-        <div className="mt-6 flex gap-2">
+        <div className="mt-6 flex flex-wrap gap-2">
           <Button variant="primary" onClick={onPay}>
             {claim ? "Confirm payment" : paid > 0 ? "Record payment" : "Mark as paid"}
           </Button>
@@ -303,7 +304,7 @@ function CancelDialog({ bill, open, onClose }: { bill: Bill; open: boolean; onCl
 function RestoreBill({ bill }: { bill: Bill }) {
   const restoreBill = usePayup((s) => s.restoreBill);
   return (
-    <div className="flex items-center justify-between gap-6">
+    <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <p className="text-sm text-ink-2">This bill is cancelled and doesn&apos;t count towards what you&apos;re owed.</p>
       <Button size="sm" icon={<RotateCcw />} onClick={() => restoreBill(bill.id)}>
         Restore bill

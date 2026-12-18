@@ -20,7 +20,9 @@ import { FlatPrinter } from "./flat-printer";
 const PrinterScene = dynamic(() => import("./printer-scene"), { ssr: false });
 
 const PX_PER_CM = RECEIPT_WIDTH / 8; // 80 mm paper
-const PANEL_PX = 440;
+const PANEL_PX = 440; // desktop side panel
+const SHEET_PX = 132; // phone bottom sheet, matches MobileSheet's height
+const HEADER_PX = 56; // phone header height
 
 export function PrintExperience() {
   const { id } = useParams<{ id: string }>();
@@ -102,6 +104,8 @@ function Printing({ bill }: { bill: Bill }) {
             overlay={overlay}
             clip={clip}
             panelPx={PANEL_PX}
+            sheetPx={SHEET_PX}
+            headerPx={HEADER_PX}
             snap={snap}
             active={!done}
             onReady={() => setSceneReady(true)}
@@ -120,16 +124,16 @@ function Printing({ bill }: { bill: Bill }) {
       )}
 
       {mode === "2d" && receiptPx > 0 && (
-        <FlatPrinter data={data} receiptPx={receiptPx} animate={!env.reduced} panelPx={PANEL_PX} done={done} onDone={() => setDone(true)} />
+        <FlatPrinter data={data} receiptPx={receiptPx} animate={!env.reduced} panelPx={PANEL_PX} sheetPx={SHEET_PX} done={done} onDone={() => setDone(true)} />
       )}
 
-      <header className="absolute inset-x-0 top-0 flex items-center justify-between px-8 py-6">
+      <header className="absolute inset-x-0 top-0 z-10 flex h-14 items-center justify-between bg-stone-2/85 px-5 backdrop-blur-md sm:h-auto sm:bg-transparent sm:px-8 sm:py-6 sm:backdrop-blur-none">
         <Wordmark />
         <div className="flex items-center gap-3">
           {!done && (
             <Button variant="ghost" size="sm" onClick={skip} className="animate-fade">
               Skip
-              <kbd className="font-sans text-2xs text-ink-3">Esc</kbd>
+              <kbd className="hidden font-sans text-2xs text-ink-3 sm:inline">Esc</kbd>
             </Button>
           )}
           <Link
@@ -142,7 +146,12 @@ function Printing({ bill }: { bill: Bill }) {
         </div>
       </header>
 
-      {done && <PrintedPanel bill={bill} />}
+      {done && (
+        <>
+          <PrintedPanel bill={bill} />
+          <MobileSheet bill={bill} />
+        </>
+      )}
     </div>
   );
 }
@@ -152,7 +161,7 @@ function PrintedPanel({ bill }: { bill: Bill }) {
   return (
     <aside
       aria-label="Bill printed"
-      className="absolute top-1/2 right-14 w-[340px] -translate-y-1/2 animate-rise [animation-delay:200ms]"
+      className="absolute top-1/2 right-14 hidden w-[340px] -translate-y-1/2 animate-rise [animation-delay:200ms] sm:block"
     >
       <h1 className="display text-3xl">Printed.</h1>
       <p className="mt-3 text-base text-ink-2">
@@ -184,6 +193,44 @@ function PrintedPanel({ bill }: { bill: Bill }) {
         </ButtonLink>
       </div>
     </aside>
+  );
+}
+
+/** Phones: the same actions in one row within thumb reach. Sharing leads, since that's what phones do best. */
+function MobileSheet({ bill }: { bill: Bill }) {
+  const actions = useBillActions(bill);
+  return (
+    <section
+      aria-label="Bill printed"
+      className="absolute inset-x-0 bottom-0 animate-rise rounded-t-[16px] bg-surface px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] shadow-float sm:hidden"
+      style={{ minHeight: SHEET_PX }}
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-lg font-medium tracking-(--tracking-heading)">Printed.</h1>
+        <Link href={`/bills/${bill.id}`} className="text-sm text-ink-2 underline decoration-ink-4 underline-offset-4">
+          View bill
+        </Link>
+      </div>
+      <div className="mt-3 flex gap-2">
+        {actions.canShare ? (
+          <Button variant="primary" size="lg" icon={<Share2 />} onClick={actions.share} className="flex-1">
+            Share bill
+          </Button>
+        ) : (
+          <Button variant="primary" size="lg" icon={<Link2 />} onClick={actions.copyLink} className="flex-1">
+            Copy link
+          </Button>
+        )}
+        {actions.canShare && (
+          <Button size="lg" onClick={actions.copyLink} aria-label="Copy link" className="w-12 px-0">
+            <Link2 />
+          </Button>
+        )}
+        <Button size="lg" onClick={actions.downloadPdf} disabled={actions.pdfBusy} aria-label="Download PDF" className="w-12 px-0">
+          <Download />
+        </Button>
+      </div>
+    </section>
   );
 }
 

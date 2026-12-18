@@ -65,13 +65,19 @@ export function BillsList() {
           <h1 className="display text-3xl">Bills</h1>
           <p className="mt-2 text-base text-ink-2">Everything you&apos;ve billed, and where each one stands.</p>
         </div>
-        <ButtonLink href="/bills/new" variant="primary" icon={<Plus />}>
-          New bill
-        </ButtonLink>
+        <div className="hidden md:block">
+          <ButtonLink href="/bills/new" variant="primary" icon={<Plus />}>
+            New bill
+          </ButtonLink>
+        </div>
       </header>
 
-      <div className="mt-10 flex items-center justify-between gap-6">
-        <div role="tablist" aria-label="Filter by status" className="flex gap-1">
+      <div className="mt-8 flex flex-col-reverse gap-4 md:mt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div
+          role="tablist"
+          aria-label="Filter by status"
+          className="-mx-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        >
           {FILTERS.map((f) => {
             const active = filter === f;
             return (
@@ -81,7 +87,7 @@ export function BillsList() {
                 aria-selected={active}
                 onClick={() => setFilter(f)}
                 className={cn(
-                  "flex h-8 items-center gap-2 rounded-pill px-3 text-sm transition-colors duration-(--duration-fast)",
+                  "flex h-8 shrink-0 items-center gap-2 rounded-pill px-3 text-sm whitespace-nowrap transition-colors duration-(--duration-fast)",
                   active ? "bg-ink text-white" : "text-ink-2 hover:bg-stone-2 hover:text-ink",
                 )}
               >
@@ -91,7 +97,7 @@ export function BillsList() {
             );
           })}
         </div>
-        <label className="relative w-64">
+        <label className="relative w-full lg:w-64">
           <span className="sr-only">Search bills</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
           <input
@@ -99,28 +105,51 @@ export function BillsList() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, description, number"
-            className="h-9 w-full rounded-pill bg-surface pr-3 pl-9 text-sm shadow-inset outline-none transition-shadow placeholder:text-ink-3 focus:shadow-[inset_0_0_0_1.5px_var(--color-carbon)] [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-pill bg-surface pr-3 pl-9 text-[16px] shadow-inset sm:text-sm lg:h-9 outline-none transition-shadow placeholder:text-ink-3 focus:shadow-[inset_0_0_0_1.5px_var(--color-carbon)] [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
       </div>
 
       <div className="mt-4 overflow-hidden rounded-panel bg-surface shadow-inset">
-        <table className="w-full table-fixed text-left">
+        {/* Phones: one card per bill. */}
+        <ul className="lg:hidden">
+          {visible.map(({ bill, status }) => (
+            <li key={bill.id} className="border-b border-rule last:border-b-0">
+              <Link href={`/bills/${bill.id}`} className="flex items-start justify-between gap-4 px-4 py-3.5 active:bg-stone/60">
+                <div className="min-w-0">
+                  <p className="truncate text-base font-medium">{bill.recipient.name}</p>
+                  <p className="truncate text-sm text-ink-2">{bill.title}</p>
+                  <p className={cn("mt-1 text-xs", status === "overdue" ? "text-overdue" : "text-ink-3")}>
+                    {bill.number}, {bill.dueDate ? `due ${formatDateShort(bill.dueDate, now)}` : "due on receipt"}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <p className={cn("text-base tabular", status === "cancelled" && "text-ink-3 line-through")}>
+                    {formatMoney(bill.amount, bill.currency)}
+                  </p>
+                  <StatusBadge status={status} />
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <table className="hidden w-full table-fixed text-left lg:table">
           <colgroup>
-            <col className="w-[100px]" />
+            <col className="hidden w-[100px] xl:table-column" />
             <col className="w-[148px]" />
             <col />
-            <col className="w-[84px]" />
+            <col className="hidden w-[84px] xl:table-column" />
             <col className="w-[104px]" />
             <col className="w-[104px]" />
             <col className="w-[152px]" />
           </colgroup>
           <thead>
             <tr className="border-b border-rule text-xs text-ink-3">
-              <Th>Number</Th>
+              <Th className="hidden xl:table-cell">Number</Th>
               <Th>Recipient</Th>
               <Th>Description</Th>
-              <Th sort={sort} k="issued" onSort={toggleSort}>
+              <Th sort={sort} k="issued" onSort={toggleSort} className="hidden xl:table-cell">
                 Issued
               </Th>
               <Th sort={sort} k="due" onSort={toggleSort}>
@@ -139,7 +168,7 @@ export function BillsList() {
                 onClick={() => router.push(`/bills/${bill.id}`)}
                 className="cursor-pointer border-b border-rule transition-colors duration-(--duration-fast) last:border-b-0 hover:bg-stone/60"
               >
-                <td className="px-5 py-3.5 text-sm whitespace-nowrap text-ink-2 tabular">
+                <td className="hidden px-5 py-3.5 text-sm whitespace-nowrap text-ink-2 tabular xl:table-cell">
                   {/* A real link keeps rows keyboard and middle-click friendly. */}
                   <Link href={`/bills/${bill.id}`} onClick={(e) => e.stopPropagation()} className="rounded-sm hover:text-ink">
                     {bill.number}
@@ -147,7 +176,7 @@ export function BillsList() {
                 </td>
                 <td className="truncate px-5 py-3.5 text-base font-medium">{bill.recipient.name}</td>
                 <td className="truncate px-5 py-3.5 text-base text-ink-2">{bill.title}</td>
-                <td className="px-4 py-3.5 text-sm whitespace-nowrap text-ink-2 tabular">{formatDateShort(bill.issueDate, now)}</td>
+                <td className="hidden px-4 py-3.5 text-sm whitespace-nowrap text-ink-2 tabular xl:table-cell">{formatDateShort(bill.issueDate, now)}</td>
                 <td className={cn("px-4 py-3.5 text-sm whitespace-nowrap tabular", status === "overdue" ? "text-overdue" : "text-ink-2")}>
                   {bill.dueDate ? formatDateShort(bill.dueDate, now) : "On receipt"}
                 </td>
@@ -198,12 +227,14 @@ const EMPTY: Record<BillStatus, string> = {
 
 function Th({
   children,
+  className,
   align,
   sort,
   k,
   onSort,
 }: {
   children: string;
+  className?: string;
   align?: "right";
   sort?: { key: SortKey; dir: 1 | -1 };
   k?: SortKey;
@@ -214,7 +245,7 @@ function Th({
     <th
       scope="col"
       aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
-      className={cn("px-5 py-3 font-normal", align === "right" && "text-right")}
+      className={cn("px-5 py-3 font-normal", align === "right" && "text-right", className)}
     >
       {k && onSort ? (
         <button

@@ -27,3 +27,12 @@ Stack: Next 16.5 (App Router, cacheComponents), React 19, Tailwind v4, R3F 9 + d
 - `tsc`, `eslint`, `next build` clean.
 - Known limits: no backend (local storage, single browser); claims from recipients on other devices can't sync back (they get an email/copy-message path instead); PDF uses standard fonts so ₹ prints as "INR".
 - Printer composition tuned for ~1280–1600px wide desktop; tall receipts render smaller.
+
+## Mobile pass (2026-12-18)
+- [x] Shell: top bar + bottom tabs < md; responsive padding; 16px inputs on mobile
+- [x] Overview, bill detail, settings, public page: stack columns
+- [x] Bills list: card list on mobile, scrollable filters
+- [x] New bill: single column, fitting segmented control, preview hidden < lg
+- [x] Printer: bottom-sheet panel on mobile, camera insets, flat fallback centered
+- [x] Verify at 390×844 in Chrome
+- Verified in 390px and 820px same-origin iframes (Chrome window couldn't be resized): overview, bills, new bill, detail, settings, public link, 3D + flat printer. Desktop printer unchanged.

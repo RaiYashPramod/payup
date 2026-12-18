@@ -3,7 +3,8 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export const controlClass =
-  "w-full rounded-control bg-surface px-3 text-base text-ink shadow-inset outline-none " +
+  // 16px on phones stops iOS from zooming into the field on focus.
+  "w-full rounded-control bg-surface px-3 text-[16px] text-ink shadow-inset outline-none sm:text-base " +
   "transition-shadow duration-(--duration-fast) ease-(--ease-out) " +
   "hover:shadow-[inset_0_0_0_1px_var(--color-rule-strong)] " +
   "focus:shadow-[inset_0_0_0_1.5px_var(--color-carbon)] focus-visible:outline-none " +
@@ -52,9 +53,14 @@ export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
   return <textarea className={cn(controlClass, "min-h-24 resize-none py-2.5 leading-6", className)} {...rest} />;
 }
 
-export function Select({ className, children, ...rest }: ComponentProps<"select">) {
+export function Select({
+  className,
+  wrapperClassName,
+  children,
+  ...rest
+}: ComponentProps<"select"> & { wrapperClassName?: string }) {
   return (
-    <div className="relative">
+    <div className={cn("relative", wrapperClassName)}>
       <select className={cn(controlClass, "h-10 appearance-none pr-9", className)} {...rest}>
         {children}
       </select>

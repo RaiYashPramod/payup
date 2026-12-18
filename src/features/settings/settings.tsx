@@ -31,7 +31,7 @@ export function SettingsPage() {
       <p className="mt-2 text-base text-ink-2">Changes save as you go and apply to new bills. Bills you&apos;ve already sent keep their details.</p>
 
       <Section title="Profile" description="Printed at the top of every bill.">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Your name" htmlFor="s-name">
             <Input id="s-name" value={settings.profile.name} onChange={(e) => update({ profile: { ...settings.profile, name: e.target.value } })} />
           </Field>
@@ -58,7 +58,7 @@ export function SettingsPage() {
       </Section>
 
       <Section title="Bills" description="Numbering, timing and the line at the bottom of each bill.">
-        <div className="grid grid-cols-[140px_140px_1fr] items-start gap-4">
+        <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-[140px_140px_1fr]">
           <Field label="Number prefix" htmlFor="s-prefix">
             <Input
               id="s-prefix"
@@ -80,12 +80,12 @@ export function SettingsPage() {
               }}
             />
           </Field>
-          <p className="self-end pb-2.5 text-sm text-ink-3">
+          <p className="col-span-2 text-sm text-ink-3 sm:col-span-1 sm:self-end sm:pb-2.5">
             Next bill is <span className="text-ink-2">{nextBillNumber(settings.numberPrefix, settings.nextNumber)}</span>
           </p>
         </div>
         <Field label="Usually due">
-          <Segmented label="Usually due" value={settings.defaultDue} options={DUE} onChange={(v) => update({ defaultDue: v })} className="w-[420px]" />
+          <Segmented label="Usually due" value={settings.defaultDue} options={DUE} onChange={(v) => update({ defaultDue: v })} className="w-full sm:w-[420px]" />
         </Field>
         <Field label="Footer" htmlFor="s-footer" hint="A thank you, a joke, a polite threat.">
           <Input id="s-footer" maxLength={80} value={settings.footer} onChange={(e) => update({ footer: e.target.value })} />
@@ -101,7 +101,7 @@ export function SettingsPage() {
 
 function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
-    <section className="mt-12 grid grid-cols-[240px_minmax(0,1fr)] gap-12 border-t border-rule pt-8">
+    <section className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-5 border-t border-rule pt-8 md:mt-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
       <div>
         <h2 className="text-lg font-medium tracking-(--tracking-heading)">{title}</h2>
         <p className="mt-1 text-sm text-ink-2">{description}</p>
@@ -184,7 +184,7 @@ function DataControls() {
       <p className="text-sm text-ink-2">
         {count} {count === 1 ? "bill" : "bills"} stored here.
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => setConfirm("reset")}>
           Restore sample bills
         </Button>

@@ -5,7 +5,7 @@ import { useToast } from "@/store/toast";
 export function Toaster() {
   const { toast, dismiss } = useToast();
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-22 z-50 px-4 md:bottom-6 flex justify-center">
       {toast && (
         <div
           key={toast.id}

@@ -58,22 +58,24 @@ export function Dashboard() {
       <header className="flex items-start justify-between gap-8">
         <div>
           <h1 className="text-sm text-ink-2">Owed to you</h1>
-          <p className="display mt-3 text-4xl">{formatMoney(data.owed, currency, { compact: true })}</p>
+          <p className="display mt-3 text-[3.5rem] leading-none md:text-4xl">{formatMoney(data.owed, currency, { compact: true })}</p>
           <p className="mt-4 max-w-[52ch] text-base text-ink-2">{summarySentence(data)}</p>
         </div>
-        <ButtonLink href="/bills/new" variant="primary" icon={<Plus />} className="mt-1">
-          New bill
-        </ButtonLink>
+        <div className="mt-1 hidden md:block">
+          <ButtonLink href="/bills/new" variant="primary" icon={<Plus />}>
+            New bill
+          </ButtonLink>
+        </div>
       </header>
 
       {total > 0 && (
-        <section aria-label="Totals" className="mt-12">
+        <section aria-label="Totals" className="mt-10 md:mt-12">
           <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-pill" aria-hidden>
             <Segment value={data.collected} total={total} className="bg-ink" />
             <Segment value={data.pending} total={total} className="bg-ink-4" />
             <Segment value={data.overdue} total={total} className="bg-overdue" />
           </div>
-          <dl className="mt-5 grid grid-cols-3 gap-8">
+          <dl className="mt-5 grid grid-cols-3 gap-4 md:gap-8">
             <Figure label="Collected" swatch="bg-ink" value={money(data.collected)} note={plural(data.collectedCount, "bill")} />
             <Figure label="Pending" swatch="bg-ink-4" value={money(data.pending)} note={plural(data.pendingCount, "bill")} />
             <Figure
@@ -92,7 +94,7 @@ export function Dashboard() {
         </section>
       )}
 
-      <div className="mt-16 grid grid-cols-[minmax(0,1fr)_320px] gap-10">
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-16 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="recent-h">
           <div className="mb-3 flex items-baseline justify-between">
             <h2 id="recent-h" className="text-lg font-medium tracking-(--tracking-heading)">
@@ -107,15 +109,18 @@ export function Dashboard() {
               <li key={bill.id} className="border-t border-rule first:border-t-0">
                 <Link
                   href={`/bills/${bill.id}`}
-                  className="grid grid-cols-[minmax(0,1fr)_auto_120px] items-center gap-6 px-5 py-3.5 transition-colors duration-(--duration-fast) hover:bg-stone/60"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3.5 transition-colors duration-(--duration-fast) hover:bg-stone/60 sm:grid-cols-[minmax(0,1fr)_auto_120px] sm:gap-6 sm:px-5"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-base font-medium">{bill.recipient.name}</p>
                     <p className="truncate text-sm text-ink-2">{bill.title}</p>
                   </div>
-                  <p className="text-right text-base tabular">{formatMoney(bill.amount, bill.currency)}</p>
-                  <div className="flex justify-end">
-                    <StatusBadge status={status} />
+                  {/* Phones stack amount over status; wider screens give each a column. */}
+                  <div className="flex flex-col items-end gap-1 sm:contents">
+                    <p className="text-right text-base tabular">{formatMoney(bill.amount, bill.currency)}</p>
+                    <div className="flex justify-end">
+                      <StatusBadge status={status} />
+                    </div>
                   </div>
                 </Link>
               </li>
@@ -123,7 +128,7 @@ export function Dashboard() {
           </ul>
         </section>
 
-        <section aria-labelledby="attention-h">
+        <section aria-labelledby="attention-h" className="order-first lg:order-none">
           <h2 id="attention-h" className="mb-3 text-lg font-medium tracking-(--tracking-heading)">
             Needs you
           </h2>
@@ -205,7 +210,7 @@ function Figure({
         <span className={cn("size-2 rounded-pill", swatch)} aria-hidden />
         {label}
       </dt>
-      <dd className={cn("mt-1.5 text-2xl tracking-(--tracking-heading)", tone)}>{value}</dd>
+      <dd className={cn("mt-1.5 text-lg tracking-(--tracking-heading) sm:text-2xl", tone)}>{value}</dd>
       <dd className="text-sm text-ink-3">{note}</dd>
     </div>
   );

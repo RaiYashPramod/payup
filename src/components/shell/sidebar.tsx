@@ -38,7 +38,8 @@ export function Sidebar() {
   }, [router]);
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col px-4 pt-6 pb-5">
+    <>
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col px-4 pt-6 pb-5 md:flex">
       <Link href="/" className="mb-8 self-start rounded-control px-2 py-1">
         <Wordmark />
       </Link>
@@ -78,5 +79,51 @@ export function Sidebar() {
         <p className="text-xs text-ink-3">Bills are saved in this browser</p>
       </div>
     </aside>
+    <MobileBars pathname={pathname} overdue={overdue} />
+    </>
+  );
+}
+
+/** Phones: a slim top bar with the primary action, and tabs within thumb reach. */
+function MobileBars({ pathname, overdue }: { pathname: string; overdue: number }) {
+  return (
+    <>
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-stone/92 px-5 backdrop-blur-md md:hidden">
+        <Link href="/" className="rounded-control py-1" aria-label="Payup overview">
+          <Wordmark />
+        </Link>
+        {pathname !== "/bills/new" && (
+          <ButtonLink href="/bills/new" variant="primary" size="sm" icon={<Plus />}>
+            New bill
+          </ButtonLink>
+        )}
+      </header>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-rule bg-stone/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        {NAV.map(({ href, label, icon: Icon, match }) => {
+          const active = match(pathname);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative flex h-16 flex-col items-center justify-center gap-1 text-xs transition-colors duration-(--duration-fast)",
+                active ? "font-medium text-ink" : "text-ink-3",
+              )}
+            >
+              <Icon className="size-5" strokeWidth={active ? 2 : 1.75} />
+              {label}
+              {label === "Bills" && overdue > 0 && (
+                <span className="absolute top-2.5 left-1/2 ml-2 size-2 rounded-pill bg-overdue" aria-label={`${overdue} overdue`} />
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

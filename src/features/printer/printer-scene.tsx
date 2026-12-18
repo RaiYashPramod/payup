@@ -43,8 +43,11 @@ export type SceneProps = {
   receiptPx: number;
   overlay: RefObject<HTMLDivElement | null>;
   clip: RefObject<HTMLDivElement | null>;
-  /** Pixels on the right kept clear for the actions panel once printing ends. */
+  /** Pixels kept clear for the actions once printing ends: a right-hand panel on wide screens, a bottom sheet on phones. */
   panelPx: number;
+  sheetPx: number;
+  /** Phones: height of the frosted header the scene should stay clear of. */
+  headerPx: number;
   /** Jump the camera instead of easing it (reduced motion, skip). */
   snap: RefObject<boolean>;
   active: boolean;
@@ -118,7 +121,7 @@ function Desk() {
 
 /* ------------------------------------------------------------------ */
 
-function Rig({ state, lengthCm, receiptPx, overlay, clip, panelPx, snap }: SceneProps) {
+function Rig({ state, lengthCm, receiptPx, overlay, clip, panelPx, sheetPx, headerPx, snap }: SceneProps) {
   const { camera, size } = useThree();
   const printer = useRef<THREE.Group>(null);
   const button = useRef<THREE.Mesh>(null);
@@ -220,16 +223,33 @@ function Rig({ state, lengthCm, receiptPx, overlay, clip, panelPx, snap }: Scene
     let zMin = THREE.MathUtils.lerp(-9.8, -2, f);
     let zMax = Math.max(11.5, paperEnd + 2.2);
     const r = easeInOut(s.reveal);
-    zMin = THREE.MathUtils.lerp(zMin, SLOT_Z + 1.4, r);
+    const phone = size.width < 640;
+    // Phones end on the receipt alone, with just a sliver of printer above it.
+    zMin = THREE.MathUtils.lerp(zMin, phone ? SLOT_Z + DROP_FORWARD - 1.2 : SLOT_Z + 1.4, r);
     zMax = THREE.MathUtils.lerp(zMax, SLOT_Z + DROP_FORWARD + L + 1.1, r);
-    const aspect = size.width / size.height;
-    const usableW = size.width - panelPx * r;
-    const halfH = Math.max(((zMax - zMin) / 2) * THREE.MathUtils.lerp(1.06, 1.02, r), (BODY.w / 2 + 3) / aspect * (size.width / Math.max(usableW, 1)));
+    // Phones (matching the CSS `sm` breakpoint) get a bottom sheet instead of a side panel,
+    // and may crop the printer's sides so the receipt stays readable.
+    const right = phone ? 0 : panelPx * r;
+    const bottom = phone ? sheetPx * r : 0;
+    const top = phone ? headerPx : 0;
+    const usableW = Math.max(size.width - right, 1);
+    const usableH = Math.max(size.height - bottom - top, 1);
+    const fitWidth = phone
+      ? THREE.MathUtils.lerp(BODY.w + 1, PAPER_W + 1.4, r)
+      : BODY.w + 6;
+    // Half-height of the clear area, in world units, then of the whole viewport.
+    const halfClear = Math.max(
+      ((zMax - zMin) / 2) * THREE.MathUtils.lerp(1.06, 1.02, r),
+      fitWidth / 2 / (usableW / usableH),
+    );
+    const halfH = halfClear * (size.height / usableH);
     const dist = halfH / TAN;
     const worldPerPx = (2 * halfH) / size.height;
-    const xShift = (panelPx / 2) * r * worldPerPx;
+    // Slide the camera so the scene centres in the clear area.
+    const xShift = (right / 2) * worldPerPx;
+    const zShift = ((bottom - top) / 2) * worldPerPx;
     const focusY = THREE.MathUtils.lerp(BODY.h * 0.6, REST_Y, r);
-    tmp.cam.set(xShift, focusY + dist, (zMin + zMax) / 2);
+    tmp.cam.set(xShift, focusY + dist, (zMin + zMax) / 2 + zShift);
 
     if (snap.current) {
       camera.position.copy(tmp.cam);

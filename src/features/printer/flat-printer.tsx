@@ -13,6 +13,7 @@ export function FlatPrinter({
   receiptPx,
   animate,
   panelPx,
+  sheetPx,
   done,
   onDone,
 }: {
@@ -20,6 +21,7 @@ export function FlatPrinter({
   receiptPx: number;
   animate: boolean;
   panelPx: number;
+  sheetPx: number;
   done: boolean;
   onDone: () => void;
 }) {
@@ -40,10 +42,11 @@ export function FlatPrinter({
 
   return (
     <div
-      className="absolute inset-y-0 left-0 overflow-y-auto transition-[right] duration-(--duration-slow) ease-(--ease-out)"
-      style={{ right: done ? panelPx : 0 }}
+      className="absolute inset-y-0 left-0 overflow-x-hidden overflow-y-auto transition-[right] duration-(--duration-slow) ease-(--ease-out) max-sm:right-0! max-sm:pb-(--sheet)"
+      style={{ right: done ? panelPx : 0, ["--sheet" as string]: done ? `${sheetPx}px` : "0px" }}
     >
-      <div className="relative mx-auto pb-24" style={{ width: PRINTER.w, paddingTop: PRINTER.visible }}>
+      {/* The printer is wider than a phone; centre it and let its sides crop. */}
+      <div className="relative left-1/2 -translate-x-1/2 pb-24 max-sm:mt-14" style={{ width: PRINTER.w, paddingTop: PRINTER.visible }}>
         {/* Printer, front edge only */}
         <div
           aria-hidden

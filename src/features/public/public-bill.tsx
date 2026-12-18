@@ -36,18 +36,18 @@ function View({ bill }: { bill: SharedBill }) {
   const first = bill.from.name.split(" ")[0];
 
   return (
-    <div className="mx-auto max-w-[1040px] px-10 pt-8 pb-24">
+    <div className="mx-auto max-w-[1040px] px-5 pt-6 pb-16 sm:px-10 sm:pt-8 sm:pb-24">
       <header className="flex items-center justify-between">
         <Wordmark />
-        <p className="text-sm text-ink-3">A bill from {bill.from.name}</p>
+        <p className="hidden text-sm text-ink-3 sm:block">A bill from {bill.from.name}</p>
       </header>
 
-      <div className="mt-16 grid grid-cols-[minmax(0,1fr)_auto] gap-16">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-12 sm:mt-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
         <main>
           <p className="text-base text-ink-2">
             {bill.from.name} sent you a bill for {bill.title.charAt(0).toLowerCase() + bill.title.slice(1)}.
           </p>
-          <h1 className={cn("display mt-4 text-4xl", bill.cancelled && "text-ink-3 line-through")}>{fmt(paid ? bill.amount : left)}</h1>
+          <h1 className={cn("display mt-4 text-[3.5rem] leading-none md:text-4xl", bill.cancelled && "text-ink-3 line-through")}>{fmt(paid ? bill.amount : left)}</h1>
           <p className={cn("mt-4 text-base", late > 0 ? "text-overdue" : "text-ink-2")}>
             {bill.cancelled
               ? `${first} cancelled this bill. You don't owe anything.`
@@ -61,7 +61,7 @@ function View({ bill }: { bill: SharedBill }) {
 
           {!bill.cancelled && !paid && (
             <>
-              <h2 className="mt-14 text-lg font-medium tracking-(--tracking-heading)">How to pay</h2>
+              <h2 className="mt-10 text-lg sm:mt-14 font-medium tracking-(--tracking-heading)">How to pay</h2>
               {bill.paymentMethods.length ? (
                 <div className="mt-4 flex flex-col gap-3">
                   {bill.paymentMethods.map((m) => (
@@ -75,13 +75,13 @@ function View({ bill }: { bill: SharedBill }) {
             </>
           )}
 
-          <div className="mt-12 flex items-center gap-4 border-t border-rule pt-6">
+          <div className="mt-12 flex flex-wrap items-center gap-4 border-t border-rule pt-6">
             <SavePdf bill={bill} now={now} />
             <p className="text-xs text-ink-3">Made with Payup. Every favour deserves a receipt.</p>
           </div>
         </main>
 
-        <aside aria-label="The bill" className="pt-1">
+        <aside aria-label="The bill" className="flex justify-center pt-1">
           <div className="drop-shadow-[0_10px_18px_rgb(23_24_26/0.10)]">
             <Receipt data={{ ...bill, paymentMethods: bill.paymentMethods }} />
           </div>
@@ -95,14 +95,14 @@ function MethodCard({ method, bill, amount }: { method: PaymentMethod; bill: Sha
   const upi = method.kind === "upi" ? upiUri(method, { amountMinor: amount, currency: bill.currency, note: bill.title }) : null;
   const qr = useQrSvg(upi);
   return (
-    <section className="rounded-panel bg-surface px-5 py-4 shadow-inset">
-      <div className="flex items-start gap-6">
-        <div className="min-w-0 flex-1">
+    <section className="rounded-panel bg-surface px-4 py-4 shadow-inset sm:px-5">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
+        <div className="w-full min-w-0 flex-1">
           <h3 className="text-base font-medium">{methodTitle(method)}</h3>
           <dl className="mt-2 flex flex-col gap-1">
             {[...methodRows(method), ...(method.kind === "bank" ? ([["Reference", bill.number]] as [string, string][]) : [])].map(([k, v]) => (
               <div key={k} className="flex items-center gap-4">
-                <dt className="w-24 shrink-0 text-sm text-ink-3">{k}</dt>
+                <dt className="w-20 shrink-0 text-sm text-ink-3 sm:w-24">{k}</dt>
                 <dd className="min-w-0 flex-1 truncate text-base">{v}</dd>
                 <IconButton
                   label={`Copy ${k.toLowerCase()}`}

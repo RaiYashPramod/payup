@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 import { usePayup } from "@/store/payup";
 import { useToday } from "@/components/store-gate";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, Input, Textarea, controlClass } from "@/components/ui/field";
+import { Field, Input, Select, Textarea, controlClass } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
 import { Receipt } from "@/components/receipt/receipt";
 import { MethodDialog } from "@/features/payment-methods/method-editor";
@@ -125,7 +125,7 @@ export function BillForm() {
         Back
       </ButtonLink>
 
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-16">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,1fr)_auto]">
         <form onSubmit={submit} noValidate className="max-w-[560px]">
           <h1 className="display text-3xl">New bill</h1>
           <p className="mt-3 text-base text-ink-2">Fill it in, then Payup prints it for you to send.</p>
@@ -195,7 +195,7 @@ export function BillForm() {
                   <select
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value as Currency)}
-                    className="h-full appearance-none bg-transparent pr-3 pl-4 text-sm font-medium text-ink-2 outline-none hover:text-ink"
+                    className="h-full appearance-none bg-transparent pr-3 pl-4 text-[16px] font-medium text-ink-2 outline-none hover:text-ink sm:text-sm"
                   >
                     {CURRENCIES.map((c) => (
                       <option key={c} value={c} title={CURRENCY_LABEL[c]}>
@@ -231,17 +231,41 @@ export function BillForm() {
               <Field label="Issued" htmlFor="bill-issue" className="w-[180px]">
                 <Input id="bill-issue" type="date" value={issueDate} onChange={(e) => e.target.value && setIssueDate(e.target.value)} />
               </Field>
-              <Field label="Due" error={errors.due} hint={dueDate ? `Due ${formatDate(dueDate)}` : "Due as soon as they get it"}>
-                <Segmented
-                  label="Due"
-                  value={due}
-                  options={DUE_OPTIONS}
-                  onChange={(v) => {
-                    setDue(v);
+              <Field
+                label="Due"
+                htmlFor="bill-due-preset"
+                error={errors.due}
+                hint={dueDate ? `Due ${formatDate(dueDate)}` : "Due as soon as they get it"}
+              >
+                {/* Five choices don't fit a phone's width as chips; a native picker does. */}
+                <Select
+                  id="bill-due-preset"
+                  wrapperClassName="sm:hidden"
+                  value={String(due)}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setDue(v === "receipt" || v === "custom" ? v : (Number(v) as Due));
                     clear("due");
                   }}
-                  className="w-full"
-                />
+                >
+                  {DUE_OPTIONS.map((o) => (
+                    <option key={String(o.value)} value={String(o.value)}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+                <div className="hidden sm:block">
+                  <Segmented
+                    label="Due"
+                    value={due}
+                    options={DUE_OPTIONS}
+                    onChange={(v) => {
+                      setDue(v);
+                      clear("due");
+                    }}
+                    className="w-full"
+                  />
+                </div>
               </Field>
             </div>
             {due === "custom" && (
@@ -301,7 +325,7 @@ export function BillForm() {
             </Field>
           </Section>
 
-          <div className="mt-12 flex items-center justify-between gap-6 border-t border-rule pt-6">
+          <div className="mt-12 flex flex-col-reverse items-stretch gap-4 border-t border-rule pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <p className="text-sm text-ink-2">
               {name.trim() && minor > 0 ? (
                 <>
@@ -317,7 +341,7 @@ export function BillForm() {
           </div>
         </form>
 
-        <aside aria-label="Preview" className="w-[336px]">
+        <aside aria-label="Preview" className="hidden w-[336px] lg:block">
           <div className="sticky top-12">
             <p className="mb-3 text-sm text-ink-3">Preview</p>
             <div className="drop-shadow-[0_10px_18px_rgb(23_24_26/0.10)]">
@@ -343,7 +367,7 @@ export function BillForm() {
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <fieldset className="mt-10 flex flex-col gap-4">
+    <fieldset className="mt-10 flex min-w-0 flex-col gap-4">
       <div className="flex items-baseline justify-between">
         <legend className="text-lg font-medium tracking-(--tracking-heading)">{title}</legend>
         {aside}
