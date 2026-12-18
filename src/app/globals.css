@@ -1,26 +1,208 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Payup design tokens.
+ * Everything visual should come from here: colors, type scale, radii,
+ * shadows and motion. Spacing uses Tailwind's 4px scale.
+ */
+@theme {
+  /* Reset Tailwind's palette so only our tokens exist. */
+  --color-*: initial;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Surfaces */
+  --color-stone: #f1f1ee; /* app background, a desk */
+  --color-stone-2: #e8e8e4; /* pressed / hover on stone */
+  --color-surface: #ffffff;
+  --color-paper: #fbfbf8; /* thermal paper */
+
+  /* Thermal print: slightly soft black, never pure. */
+  --color-thermal: #232323;
+  --color-thermal-2: #3c3c3c;
+  --color-thermal-3: #5a5a5a;
+  --color-thermal-4: #8a8a8a;
+  --color-thermal-rule: #9a9a9a;
+
+  /* Ink */
+  --color-ink: #17181a;
+  --color-ink-2: #55575c;
+  --color-ink-3: #8b8d92;
+  --color-ink-4: #b9bbbf;
+
+  /* Rules */
+  --color-rule: #e2e2de;
+  --color-rule-strong: #cfcfca;
+
+  /* Carbon-copy blue: selection, focus, links. Used sparingly. */
+  --color-carbon: #2f45c9;
+  --color-carbon-soft: #eceefb;
+
+  /* Status */
+  --color-paid: #1e7a4e;
+  --color-paid-soft: #e5f1ea;
+  --color-partial: #95600c;
+  --color-partial-soft: #f6eedf;
+  --color-overdue: #b23a26;
+  --color-overdue-soft: #f7e7e3;
+  --color-pending: #55575c;
+  --color-pending-soft: #ebebe7;
+
+  /* Type */
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-receipt: var(--font-plex-mono), ui-monospace, monospace;
+
+  --text-2xs: 0.6875rem; /* 11 */
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem; /* 12 */
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem; /* 13 */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem; /* 15 */
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem; /* 18 */
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.5rem; /* 24 */
+  --text-xl--line-height: 2rem;
+  --text-2xl: 2rem; /* 32 */
+  --text-2xl--line-height: 2.375rem;
+  --text-3xl: 3rem; /* 48 */
+  --text-3xl--line-height: 1;
+  --text-4xl: 4.5rem; /* 72 */
+  --text-4xl--line-height: 1;
+
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.02em;
+
+  /* Radii: controls, panels, pills. Nothing else. */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-pill: 999px;
+
+  /* Shadows: only floating things get one. */
+  --shadow-float: 0 1px 2px rgb(23 24 26 / 0.06), 0 12px 32px -8px rgb(23 24 26 / 0.18);
+  --shadow-paper: 0 1px 1px rgb(23 24 26 / 0.04), 0 8px 24px -12px rgb(23 24 26 / 0.22);
+  --shadow-inset: inset 0 0 0 1px var(--color-rule);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration-ui: 220ms;
+  --duration-slow: 480ms;
+
+  --animate-rise: rise var(--duration-ui) var(--ease-out) both;
+  --animate-fade: fade var(--duration-ui) var(--ease-out) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--color-stone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+  ::selection {
+    background: var(--color-carbon-soft);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-carbon);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-ink-4);
+  }
+  /* Native date inputs: keep the picker icon quiet. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.45;
+    cursor: pointer;
+  }
+  /* Autocomplete inputs: suggestions appear on typing; no dropdown arrow. */
+  input[list]::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+  dialog::backdrop {
+    background: rgb(23 24 26 / 0.28);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Paper with torn top and bottom edges. */
+@utility receipt-paper {
+  --tooth: 5px;
+  --teeth:
+    linear-gradient(#000 0 0) center / 100% calc(100% - 2 * var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+  -webkit-mask: var(--teeth);
+  mask: var(--teeth);
+}
+
+@utility display {
+  letter-spacing: var(--tracking-display);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Printing a bill from the browser: only the document. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  [data-print-root],
+  [data-print-root] * {
+    visibility: visible;
+  }
+  [data-print-root] {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
 }
